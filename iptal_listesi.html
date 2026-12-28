@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İptal Listesi - Cumalıkızık Turları</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Cumalıkızık Turları (Turna)</h1>
+    <nav>
+      <a href="index.html">Tur Takvimi</a>
+      <a href="katilimci_listesi.html">Katılımcı Listesi</a>
+      <a href="iptal_listesi.html" class="active">İptal Listesi</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>İptal Edilen Turların Katılımcı Listesi</h2>
+    <button id="csvIndirBtn" class="btn btn-csv">Listeyi CSV Olarak İndir</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Ad Soyad</th>
+          <th>İptal Edilen Tur</th>
+          <th>Telefon</th>
+          <th>E-posta</th>
+        </tr>
+      </thead>
+      <tbody id="iptalTablo"></tbody>
+    </table>
+  </main>
+
+  <footer>Cumalıkızık Kültür Turları — Turna Takımı</footer>
+
+  <script>
+    const turlar = JSON.parse(localStorage.getItem("turlar")) || [];
+    const biletler = JSON.parse(localStorage.getItem("biletler")) || [];
+    const tablo = document.getElementById("iptalTablo");
+
+    const iptalTurIdleri = turlar.filter(t => t.durum === "İptal").map(t => t.id);
+    const iptalKatilimcilar = biletler.filter(
+      b => b.durum === "İptal" || iptalTurIdleri.includes(b.turId)
+    );
+
+    function turAdiBul(turId) {
+      const tur = turlar.find(t => t.id === turId);
+      return tur ? tur.ad : "Bilinmeyen Tur";
+    }
+
+    if (iptalKatilimcilar.length === 0) {
+      tablo.innerHTML = <tr><td colspan="4">İptal edilen tur katılımcısı bulunmuyor.</td></tr>;
+    } else {
+      iptalKatilimcilar.forEach(bilet => {
+        tablo.innerHTML += `
+          <tr>
+            <td>${bilet.adSoyad}</td>
+            <td>${turAdiBul(bilet.turId)}</td>
+            <td>${bilet.telefon}</td>
+            <td>${bilet.email}</td>
+          </tr>
+        `;
+      });
+    }
+
+    document.getElementById("csvIndirBtn").addEventListener("click", () => {
+      let csv = "\uFEFFAd Soyad,Tur,Telefon,E-posta\n";
+      iptalKatilimcilar.forEach(b => {
+        csv += "${b.adSoyad}","${turAdiBul(b.turId)}","${b.telefon}","${b.email}"\n;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "iptal_listesi.csv";
+      link.click();
+    });
+  </script>
+</body>
+</html>

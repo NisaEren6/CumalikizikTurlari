@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cumalıkızık Turları - Turna</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Cumalıkızık Turları (Turna)</h1>
+    <nav>
+      <a href="index.html" class="active">Tur Takvimi</a>
+      <a href="katilimci_listesi.html">Katılımcı Listesi</a>
+      <a href="iptal_listesi.html">İptal Listesi</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Tur Takvimi</h2>
+    <div id="turListesi" class="grid"></div>
+
+    <h2>Bilet Kayıt Formu</h2>
+    <div id="bilgiMesaji" class="msg"></div>
+    <form id="biletFormu">
+      <div>
+        <label for="turSec">Tur Seçin</label>
+        <select id="turSec" required></select>
+      </div>
+      <div>
+        <label for="adSoyad">Ad Soyad</label>
+        <input type="text" id="adSoyad" placeholder="Örn: Ahmet Yılmaz" required />
+      </div>
+      <div>
+        <label for="telefon">Telefon</label>
+        <input type="tel" id="telefon" placeholder="Örn: 0555 123 45 67" required />
+      </div>
+      <div>
+        <label for="email">E-posta</label>
+        <input type="email" id="email" placeholder="Örn: ahmet@ornek.com" required />
+      </div>
+      <button type="submit">Bilet Kaydını Oluştur</button>
+    </form>
+  </main>
+
+  <footer>Cumalıkızık Kültür Turları — Turna Takımı</footer>
+
+  <script>
+    const VARSAYILAN_TURLAR = [
+      { id: 1, ad: "Cumalıkızık Kahvaltı & Köy Turu", tarih: "2027-01-10", fiyat: "450 TL", durum: "Açık" },
+      { id: 2, ad: "Bursa Ulu Cami & Hanlar Bölgesi", tarih: "2027-01-17", fiyat: "350 TL", durum: "Dolu" },
+      { id: 3, ad: "Gölyazı & Ulubat Gölü Turu", tarih: "2027-01-24", fiyat: "500 TL", durum: "İptal" }
+    ];
+
+    const VARSAYILAN_BILETLER = [
+      { turId: 1, adSoyad: "Ayşe Demir", telefon: "0532 111 22 33", email: "ayse@ornek.com", durum: "Aktif" },
+      { turId: 2, adSoyad: "Mehmet Kaya", telefon: "0542 333 44 55", email: "mehmet@ornek.com", durum: "Aktif" },
+      { turId: 3, adSoyad: "Zeynep Çelik", telefon: "0553 666 77 88", email: "zeynep@ornek.com", durum: "İptal" },
+      { turId: 3, adSoyad: "Caner Öz", telefon: "0505 999 00 11", email: "caner@ornek.com", durum: "İptal" }
+    ];
+
+    function verileriHazirla() {
+      if (!localStorage.getItem("turlar")) {
+        localStorage.setItem("turlar", JSON.stringify(VARSAYILAN_TURLAR));
+      }
+      if (!localStorage.getItem("biletler")) {
+        localStorage.setItem("biletler", JSON.stringify(VARSAYILAN_BILETLER));
+      }
+    }
+
+    function turlariGoster() {
+      const turlar = JSON.parse(localStorage.getItem("turlar"));
+      const liste = document.getElementById("turListesi");
+      const select = document.getElementById("turSec");
+      liste.innerHTML = "";
+      select.innerHTML = "";
+
+      turlar.forEach(tur => {
+        const sinif = tur.durum === "İptal" ? "iptal" : (tur.durum === "Dolu" ? "dolu" : "acik");
+        liste.innerHTML += `
+          <div class="card ${sinif}">
+            <span class="badge ${sinif}">${tur.durum}</span>
+            <h3>${tur.ad}</h3>
+            <p><strong>Tarih:</strong> ${tur.tarih}</p>
+            <p><strong>Ücret:</strong> ${tur.fiyat}</p>
+          </div>
+        `;
+        if (tur.durum === "Açık") {
+          select.innerHTML += `<option value="${tur.id}">${tur.ad} (${tur.tarih})</option>`;
+        }
+      });
+    }
+
+    document.getElementById("biletFormu").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const biletler = JSON.parse(localStorage.getItem("biletler"));
+      const yeniBilet = {
+        turId: Number(document.getElementById("turSec").value),
+        adSoyad: document.getElementById("adSoyad").value.trim(),
+        telefon: document.getElementById("telefon").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        durum: "Aktif"
+      };
+      biletler.push(yeniBilet);
+      localStorage.setItem("biletler", JSON.stringify(biletler));
+
+      const msg = document.getElementById("bilgiMesaji");
+      msg.textContent = "Bilet kaydınız başarıyla oluşturuldu!";
+      msg.style.display = "block";
+      this.reset();
+    });
+
+    verileriHazirla();
+    turlariGoster();
+  </script>
+</body>
+</html>

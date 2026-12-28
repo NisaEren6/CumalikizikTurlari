@@ -60,6 +60,8 @@
             <td>${bilet.telefon}</td>
             <td>${bilet.email}</td>
             <td><span class="badge ${rozet}">${bilet.durum}</span></td>
+            <td><button onclick="kayitIptal(${index})" style="background:#f4a261;padding:0.4rem 0.8rem;font-size:0.85rem;margin-right:4px;">İptal Et</button>
+            <td><button onclick="kayitSil(${index})" style="background:#e63946;padding:0.4rem 0.8rem;font-size:0.85rem;">Sil</button></td>
             <td><button onclick="kayitSil(${index})" style="background:#e63946;padding:0.4rem 0.8rem;font-size:0.85rem;">Sil</button></td>
           </tr>
         `;

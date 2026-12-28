@@ -36,8 +36,21 @@
   <footer>Cumalıkızık Kültür Turları — Turna Takımı</footer>
 
   <script>
-    const turlar = JSON.parse(localStorage.getItem("turlar")) || [];
-    const biletler = JSON.parse(localStorage.getItem("biletler")) || [];
+    const VARSAYILAN_TURLAR = [
+      { id: 1, ad: "Cumalıkızık Kahvaltı & Köy Turu", tarih: "2027-01-10", fiyat: "450 TL", durum: "Açık" },
+      { id: 2, ad: "Bursa Ulu Cami & Hanlar Bölgesi", tarih: "2027-01-17", fiyat: "350 TL", durum: "Dolu" },
+      { id: 3, ad: "Gölyazı & Ulubat Gölü Turu", tarih: "2027-01-24", fiyat: "500 TL", durum: "İptal" }
+    ];
+
+    const VARSAYILAN_BILETLER = [
+      { turId: 1, adSoyad: "Ayşe Demir", telefon: "0532 111 22 33", email: "ayse@ornek.com", durum: "Aktif" },
+      { turId: 2, adSoyad: "Mehmet Kaya", telefon: "0542 333 44 55", email: "mehmet@ornek.com", durum: "Aktif" },
+      { turId: 3, adSoyad: "Zeynep Çelik", telefon: "0553 666 77 88", email: "zeynep@ornek.com", durum: "İptal" },
+      { turId: 3, adSoyad: "Caner Öz", telefon: "0505 999 00 11", email: "caner@ornek.com", durum: "İptal" }
+    ];
+
+    const turlar = JSON.parse(localStorage.getItem("turlar")) || VARSAYILAN_TURLAR;
+    const biletler = JSON.parse(localStorage.getItem("biletler")) || VARSAYILAN_BILETLER;
     const tablo = document.getElementById("iptalTablo");
 
     const iptalTurIdleri = turlar.filter(t => t.durum === "İptal").map(t => t.id);
@@ -51,7 +64,7 @@
     }
 
     if (iptalKatilimcilar.length === 0) {
-      tablo.innerHTML = <tr><td colspan="4">İptal edilen tur katılımcısı bulunmuyor.</td></tr>;
+      tablo.innerHTML = `<tr><td colspan="4">İptal edilen tur katılımcısı bulunmuyor.</td></tr>`;
     } else {
       iptalKatilimcilar.forEach(bilet => {
         tablo.innerHTML += `
@@ -68,7 +81,7 @@
     document.getElementById("csvIndirBtn").addEventListener("click", () => {
       let csv = "\uFEFFAd Soyad,Tur,Telefon,E-posta\n";
       iptalKatilimcilar.forEach(b => {
-        csv += "${b.adSoyad}","${turAdiBul(b.turId)}","${b.telefon}","${b.email}"\n;
+        csv += `"${b.adSoyad}","${turAdiBul(b.turId)}","${b.telefon}","${b.email}"\n`;
       });
 
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });

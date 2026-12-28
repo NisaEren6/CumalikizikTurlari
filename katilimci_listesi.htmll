@@ -26,6 +26,7 @@
           <th>Telefon</th>
           <th>E-posta</th>
           <th>Durum</th>
+          <th>İşlem</th>
         </tr>
       </thead>
       <tbody id="katilimciTablo"></tbody>
@@ -36,7 +37,7 @@
 
   <script>
     const turlar = JSON.parse(localStorage.getItem("turlar")) || [];
-    const biletler = JSON.parse(localStorage.getItem("biletler")) || [];
+    let biletler = JSON.parse(localStorage.getItem("biletler")) || [];
     const tablo = document.getElementById("katilimciTablo");
 
     function turAdiBul(turId) {
@@ -44,10 +45,13 @@
       return tur ? tur.ad : "Bilinmeyen Tur";
     }
 
-    if (biletler.length === 0) {
-      tablo.innerHTML = <tr><td colspan="5">Henüz kayıtlı katılımcı bulunmuyor.</td></tr>;
-    } else {
-      biletler.forEach(bilet => {
+    function tabloyuCiz() {
+      tablo.innerHTML = "";
+      if (biletler.length === 0) {
+        tablo.innerHTML = <tr><td colspan="6">Henüz kayıtlı katılımcı bulunmuyor.</td></tr>;
+        return;
+      }
+      biletler.forEach((bilet, index) => {
         const rozet = bilet.durum === "İptal" ? "iptal" : "acik";
         tablo.innerHTML += `
           <tr>
@@ -56,10 +60,19 @@
             <td>${bilet.telefon}</td>
             <td>${bilet.email}</td>
             <td><span class="badge ${rozet}">${bilet.durum}</span></td>
+            <td><button onclick="kayitSil(${index})" style="background:#e63946;padding:0.4rem 0.8rem;font-size:0.85rem;">Sil</button></td>
           </tr>
         `;
       });
     }
+
+    function kayitSil(index) {
+      biletler.splice(index, 1);
+      localStorage.setItem("biletler", JSON.stringify(biletler));
+      tabloyuCiz();
+    }
+
+    tabloyuCiz();
   </script>
 </body>
 </html>

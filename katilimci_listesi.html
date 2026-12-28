@@ -52,6 +52,7 @@
         return;
       }
       biletler.forEach((bilet, index) => {
+       if (bilet.durum === "İptal") return;
         const rozet = bilet.durum === "İptal" ? "iptal" : "acik";
         tablo.innerHTML += `
           <tr>
@@ -68,7 +69,7 @@
         `;
       });
     }
-                       function kayitIptal(index) {
+    function kayitIptal(index) {
       biletler[index].durum = "İptal";
       localStorage.setItem("biletler", JSON.stringify(biletler));
       tabloyuCiz();

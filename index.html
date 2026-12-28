@@ -18,6 +18,7 @@
 
   <main class="container">
     <h2>Tur Takvimi</h2>
+    <input type="text" id="turArama" placeholder="Tur ara..." style="margin-bottom: 1rem;" />
     <div id="turListesi" class="grid"></div>
 
     <h2>Bilet Kayıt Formu</h2>
@@ -111,6 +112,12 @@
     });
 
     verileriHazirla();
+    document.getElementById("turArama").addEventListener("input", function () {
+      const aranan = this.value.toLowerCase();
+      document.querySelectorAll("#turListesi .card").forEach(kart => {
+        kart.style.display = kart.textContent.toLowerCase().includes(aranan) ? "block" : "none";
+      });
+    });
     turlariGoster();
   </script>
 </body>
